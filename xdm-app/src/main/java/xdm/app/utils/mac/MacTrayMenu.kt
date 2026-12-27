@@ -299,8 +299,12 @@ internal object MacTrayMenu {
         selector: MemorySegment,
         sender: MemorySegment
     ) {
-        SwingUtilities.invokeLater {
-            app.showAppWindow()
+        runCatching {
+            SwingUtilities.invokeLater {
+                app.showAppWindow()
+            }
+        }.onFailure {
+            Logger.error("Could not schedule window restoration", it)
         }
     }
 
@@ -310,8 +314,12 @@ internal object MacTrayMenu {
         selector: MemorySegment,
         sender: MemorySegment
     ) {
-        SwingUtilities.invokeLater {
-            AppExit.exit()
+        runCatching {
+            SwingUtilities.invokeLater {
+                AppExit.exit()
+            }
+        }.onFailure {
+            Logger.error("Could not schedule application exit", it)
         }
     }
 

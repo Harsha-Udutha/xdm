@@ -30,6 +30,7 @@ import javax.swing.SwingUtilities
 import javax.swing.filechooser.FileNameExtensionFilter
 import kotlin.concurrent.thread
 import kotlin.system.exitProcess
+import xdm.app.utils.mac.MacTrayMenu
 
 /**
  * The tray icon, kept so [showTrayNotification] can post balloons through it. Null until
@@ -46,6 +47,18 @@ fun createTray(image: Image): Boolean {
     // Wayland toolkit has none at all.
     if (detectOS() == OS.Linux && DBusTray.install { size -> logoImage(size) }) {
         return true
+    }
+    // Use a native macOS status item when native notifications
+    // are available. Retain the AWT tray as a fallback.
+    if (detectOS() == OS.MacOS && MacNotifications.isAvailable) {
+        val glyph = tintByAlpha(
+            trayGlyphImage(44, frame = 2, box = 0.64),
+            Color.BLACK
+        )
+
+        if (MacTrayMenu.install(glyph)) {
+            return true
+        }
     }
     if (!SystemTray.isSupported()) {
         Logger.info("SystemTray is not supported")

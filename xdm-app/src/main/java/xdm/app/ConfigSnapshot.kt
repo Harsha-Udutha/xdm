@@ -68,6 +68,7 @@ class ConfigSnapshot private constructor(private val values: List<Any?>) {
             Prop(IAppConfig::markDownloadedFiles),
             Prop(IAppConfig::batchAsOneFromBrowser), Prop(IAppConfig::batchAsOneFromClipboard),
             Prop(IAppConfig::nativeWayland), Prop(IAppConfig::swingFileChooser), Prop(IAppConfig::forceIpv4),
+            Prop(IAppConfig::hideDockWhenClosed),
             Prop(IAppConfig::commandRules), Prop(IAppConfig::listSelectionMode), Prop(IAppConfig::playSound),
             Prop(IAppConfig::completeSoundFile), Prop(IAppConfig::failedSoundFile),
             Prop(IAppConfig::torrentSeedAfterFinish), Prop(IAppConfig::torrentSeedRatioLimit),

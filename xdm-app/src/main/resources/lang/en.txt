@@ -820,3 +820,6 @@ VD_SUB_RUN_ONE=Saving the %s subtitle…
 VD_SUB_RUN_N=Saving subtitles… %d of %d videos
 VD_SUB_RUN_READING=%d videos still being read
 VD_SUB_ONE_FAILED=Couldn't save the %s subtitle. Retry, or try again later.
+SETTINGS_SEC_MACOS=macOS
+MAC_HIDE_DOCK=Hide Dock icon when window is closed
+MAC_HIDE_DOCK_SUB=Keep XDM running in the menu bar and restore its Dock icon when the main window is reopened.

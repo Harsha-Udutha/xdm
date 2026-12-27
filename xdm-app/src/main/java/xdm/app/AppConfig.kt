@@ -156,6 +156,10 @@ interface IAppConfig : EngineConfig {
      * Read before any networking by [AppConfig.readForceIpv4]. Off by default.
      */
     var forceIpv4: Boolean
+
+    /** macOS: hide the Dock icon while the main window is closed. */
+    var hideDockWhenClosed: Boolean
+
     /**
      * Per-extension commands run when a download finishes, tried in order before the catch-all
      * [customCommand] (which [runCommand] switches). See [CommandRule].
@@ -275,6 +279,7 @@ private const val F_SAVE_SUBTITLES_AS_SRT = 57
 private const val F_SAVE_STREAMS_AS_MP4 = 82
 private const val F_SCHEDULE_DEFAULTS = 83
 private const val F_SHOW_AUTOSTART_NOTICE = 84
+private const val F_HIDE_DOCK_WHEN_CLOSED = 85
 private const val F_FORCE_IPV4 = 58
 private const val F_COMMAND_RULES = 59
 private const val F_TORRENT_SEED_AFTER_FINISH = 60
@@ -296,7 +301,7 @@ private const val F_TORRENT_TRACKER_LIST = 78
 private const val F_TORRENT_PEX = 79
 private const val F_USE_FFMPEG_MUXER = 80
 private const val F_PROGRESS_MORE = 81
-// 63-66 video download (yt-dlp), 67-79 torrent settings, 80 ffmpeg muxing, 81-84 later additions; the next new field takes 85.
+// 63-66 video download (yt-dlp), 67-79 torrent settings, 80 ffmpeg muxing, 81-85 later additions; the next new field takes 86.
 private const val F_YTDLP_PATH = 63
 private const val F_FFMPEG_PATH = 64
 private const val F_DENO_PATH = 65
@@ -481,6 +486,7 @@ class AppConfig(private val configDir: String) : IAppConfig {
     override var nativeWayland: Boolean = true
     override var swingFileChooser: Boolean = false
     override var forceIpv4: Boolean = false
+    override var hideDockWhenClosed: Boolean = false
     override var commandRules: List<CommandRule> = emptyList()
     override var ytDlpPath: String = ""
     override var ffmpegPath: String = ""
@@ -614,6 +620,7 @@ class AppConfig(private val configDir: String) : IAppConfig {
         w.bool(F_SAVE_SUBTITLES_AS_SRT, saveSubtitlesAsSrt)
         w.bool(F_SAVE_STREAMS_AS_MP4, saveStreamsAsMp4)
         w.bool(F_FORCE_IPV4, forceIpv4)
+        w.bool(F_HIDE_DOCK_WHEN_CLOSED, hideDockWhenClosed)
         w.string(F_YTDLP_PATH, ytDlpPath)
         w.string(F_FFMPEG_PATH, ffmpegPath)
         w.string(F_DENO_PATH, denoPath)
@@ -731,6 +738,7 @@ class AppConfig(private val configDir: String) : IAppConfig {
                 F_SAVE_SUBTITLES_AS_SRT -> saveSubtitlesAsSrt = r.bool()
                 F_SAVE_STREAMS_AS_MP4 -> saveStreamsAsMp4 = r.bool()
                 F_FORCE_IPV4 -> forceIpv4 = r.bool()
+                F_HIDE_DOCK_WHEN_CLOSED -> hideDockWhenClosed = r.bool()
                 F_COMMAND_RULES -> commandRules = readCommandRules(r.message())
                 F_TORRENT_SEED_AFTER_FINISH -> torrentSeedAfterFinish = r.bool()
                 F_TORRENT_SEED_RATIO_PERMILLE -> torrentSeedRatioLimit = r.int().coerceAtLeast(0) / 1000f

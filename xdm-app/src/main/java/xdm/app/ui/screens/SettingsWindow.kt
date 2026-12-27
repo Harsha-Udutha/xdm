@@ -191,6 +191,9 @@ class SettingsWindow : JFrame() {
         advancedConfigPanel.save()
         loaded?.keepChangedElsewhere(config, beforeWrite)
         config.save()
+
+        AppContext.app.refreshDockVisibility()
+
         // The browser-monitor panel writes the three fields the extension gates capture on -
         // fileExtensions, videoExtensions and blockedHosts - so publish after persisting rather
         // than leaving the extension on stale config until the next watchdog /sync. Fired for any

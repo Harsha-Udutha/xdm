@@ -55,10 +55,16 @@ import java.util.concurrent.ConcurrentHashMap
 import javax.swing.JOptionPane
 import javax.swing.SwingUtilities
 
+import xdm.app.utils.mac.MacDockVisibility
+import java.awt.event.ComponentAdapter
+import java.awt.event.ComponentEvent
+
 interface IAppInstance {
     fun run(args: Array<String>)
 
     fun showAppWindow()
+
+    fun refreshDockVisibility() {}
 
     /**
      * Reports a failure that stops XDM from starting at all. Blocks until the user dismisses it,
@@ -145,6 +151,8 @@ interface IAppInstance {
 
 class AppInstance : IAppInstance {
     private lateinit var appWindow: AppWindow
+    private var macDockAvailable = false
+    private var dockHideRequested = false
     private val prgWndMap = mutableMapOf<Long, ProgressWindow>()
     /**
      * Browser downloads started straight away that have not yet received a byte. The extension has
@@ -173,6 +181,27 @@ class AppInstance : IAppInstance {
             WorkingSetTrim.install()
             appWindow = AppWindow(image, startHidden = minimized)
             val hasTray = createTray(image)
+            macDockAvailable = detectOS() == OS.MacOS && hasTray
+
+            if (macDockAvailable) {
+                appWindow.addComponentListener(
+                    object : ComponentAdapter() {
+
+                        override fun componentShown(e: ComponentEvent) {
+                            refreshDockVisibility()
+                        }
+
+                        override fun componentHidden(e: ComponentEvent) {
+                            refreshDockVisibility()
+                        }
+                    }
+                )
+            }
+
+            if (minimized) {
+                refreshDockVisibility()
+            }
+
             // Hidden even without a tray icon (GNOME without the AppIndicator extension, the Wayland
             // toolkit): the browser extension still works, and launching XDM again hands over to this
             // instance, which shows the window - the same state as closing the window.
@@ -258,12 +287,67 @@ class AppInstance : IAppInstance {
         }
     }
 
-    override fun showAppWindow() {
+    override fun refreshDockVisibility() {
         runOnUIThread {
-            appWindow.isVisible = true
-            appWindow.toFront()
+            if (macDockAvailable && ::appWindow.isInitialized) {
+                val hidden =
+                    AppContext.config.hideDockWhenClosed &&
+                        !appWindow.isVisible
+
+                if (dockHideRequested != hidden) {
+                    MacDockVisibility.setWindowOpen(!hidden)
+                    dockHideRequested = hidden
+                }
+            }
         }
     }
+
+
+
+    override fun showAppWindow() {
+        runOnUIThread {
+            Logger.info("Show app window requested")
+
+            appWindow.isVisible = true
+
+            if (detectOS() == OS.MacOS) {
+                // Restore the window if it is minimized.
+                // Preserve its maximized state.
+                appWindow.extendedState =
+                    appWindow.extendedState and
+                        java.awt.Frame.ICONIFIED.inv()
+
+                // Allow pending window visibility events
+                // to update the macOS Dock policy first.
+                SwingUtilities.invokeLater {
+                    if (appWindow.isVisible) {
+                        runCatching {
+                            if (Desktop.isDesktopSupported()) {
+                                val desktop = Desktop.getDesktop()
+
+                                if (desktop.isSupported(
+                                        Desktop.Action.APP_REQUEST_FOREGROUND
+                                    )
+                                ) {
+                                    desktop.requestForeground(false)
+                                }
+                            }
+                        }.onFailure {
+                            Logger.error(
+                                "Could not activate XDM", it
+                            )
+                        }
+
+                        appWindow.toFront()
+                        appWindow.requestFocus()
+                    }
+                }
+            } else {
+                appWindow.toFront()
+            }
+        }
+    }
+
 
     override fun showDownloadCompleteWindow(id: Long, folder: String, fileName: String, fileSize: Long, note: String?) {
         runOnUIThread {

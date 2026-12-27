@@ -28,11 +28,17 @@ import javax.swing.JPanel
 import javax.swing.JTextField
 import javax.swing.SwingUtilities
 
+import xdm.app.OS
+import xdm.app.utils.detectOS
+
 /** Behaviour and appearance: what XDM does when a download starts and finishes, and how it looks. */
 class GeneralPanel : SettingsPanel() {
     private val tglShowDwnPrg = SettingsToggle()
     private val tglStartAutoDwn = SettingsToggle()
     private val tglOverwrite = SettingsToggle()
+
+    private val tglHideDockWhenClosed = SettingsToggle()
+    private val isMac = detectOS() == OS.MacOS
 
     private val optOnComplete = SettingsOptionGroup(
         listOf(
@@ -134,6 +140,22 @@ class GeneralPanel : SettingsPanel() {
             )
         )
 
+        if (isMac) {
+            add(settingsGap())
+            add(
+                settingsSection(
+                    I8N.text("SETTINGS_SEC_MACOS"),
+                    settingsRow(
+                        I8N.text("MAC_HIDE_DOCK"),
+                        I8N.text("MAC_HIDE_DOCK_SUB"),
+                        tglHideDockWhenClosed
+                    ),
+                )
+            )
+        }
+
+
+
         add(Box.createVerticalGlue())
     }
 
@@ -142,6 +164,7 @@ class GeneralPanel : SettingsPanel() {
         tglShowDwnPrg.isSelected = config.showDownloadProgressWindow
         tglStartAutoDwn.isSelected = config.startDownloadAutomatically
         tglOverwrite.isSelected = config.overwriteExistingFiles
+        tglHideDockWhenClosed.isSelected = config.hideDockWhenClosed
         optOnComplete.selected = config.downloadCompleteNotification
         tglPlaySound.isSelected = config.playSound
         completeSound.path = config.completeSoundFile
@@ -158,6 +181,9 @@ class GeneralPanel : SettingsPanel() {
         config.showDownloadProgressWindow = tglShowDwnPrg.isSelected
         config.startDownloadAutomatically = tglStartAutoDwn.isSelected
         config.overwriteExistingFiles = tglOverwrite.isSelected
+        if (isMac) {
+            config.hideDockWhenClosed = tglHideDockWhenClosed.isSelected
+        }
         config.downloadCompleteNotification = optOnComplete.selected
         config.playSound = tglPlaySound.isSelected && optOnComplete.selected != DownloadCompleteNotification.NONE
         config.completeSoundFile = completeSound.path
